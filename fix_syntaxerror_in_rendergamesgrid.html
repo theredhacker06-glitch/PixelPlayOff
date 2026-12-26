@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXELPLAY — Play Free Online Games</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            poki: {
+              purple: '#5D3FD3',
+              indigo: '#6C5CE7',
+              teal: '#00D2D3',
+              orange: '#FF9F43',
+              coral: '#FF6B6B',
+              mint: '#1DD1A1',
+              yellow: '#FECA57',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Playful Poki-style vibrant backdrop */
+    body {
+      background: linear-gradient(135deg, #4b2ec7 0%, #6C5CE7 45%, #3b5bdb 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0, 210, 211, 0.16) 0%, transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(255, 159, 67, 0.18) 0%, transparent 25%),
+        radial-gradient(circle at 80% 85%, rgba(29, 209, 161, 0.16) 0%, transparent 30%),
+        radial-gradient(circle at 20% 80%, rgba(255, 107, 107, 0.16) 0%, transparent 28%),
+        radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 34px 34px;
+    }
+
+    /* Bento Game Card Hover Animation */
+    .game-card {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 35px -10px rgba(24, 16, 70, 0.45);
+    }
+    .game-card:hover .card-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card-badge {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.22s ease;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(8deg); }
+    }
+    .float-shape { animation: floatSlow 7s ease-in-out infinite; }
+    .float-shape-delay { animation: floatSlow 9s ease-in-out infinite reverse; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-poki-teal selection:text-white">
+  <!-- Subtle Animated Backdrop -->
+  <div class="bg-pattern"></div>
+  <div class="fixed top-24 left-8 w-20 h-20 rounded-3xl bg-white/10 backdrop-blur-sm border border-white/20 float-shape pointer-events-none hidden lg:block"></div>
+  <div class="fixed bottom-20 right-10 w-24 h-24 rounded-full bg-poki-teal/15 border border-white/20 float-shape-delay pointer-events-none hidden lg:block"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: MAIN PUBLIC GAME PORTAL PAGE                                  -->
+  <!-- ===================================================================== -->
+  <div id="mainSiteView" class="relative z-10 min-h-screen flex flex-col">
+    <!-- Floating Top Header -->
+    <header class="sticky top-0 z-30 px-4 sm:px-6 pt-3 pb-2">
+      <div class="max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl shadow-indigo-950/20 border border-white/80 px-4 sm:px-6 py-3 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Brand Logo (Also acts as a hidden secret trigger: click 5x within 3s for Admin Studio) -->
+          <button onclick="resetFilters(); registerSecretTap();" class="flex items-center gap-2.5 group focus:outline-none">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-poki-coral via-poki-orange to-poki-yellow flex items-center justify-center shadow-md shadow-orange-300/60 group-hover:rotate-6 transition-transform">
+              <i data-lucide="gamepad-2" class="w-6 h-6 text-white"></i>
+            </div>
+            <div class="text-left">
+              <div class="font-display text-2xl font-bold tracking-tight bg-gradient-to-r from-poki-purple to-poki-indigo bg-clip-text text-transparent leading-none">
+                PIXEL<span class="text-poki-coral">PLAY</span>
+              </div>
+              <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Free Web Arcade</div>
+            </div>
+          </button>
+
+          <!-- Search Bar -->
+          <div class="flex-1 min-w-[200px] max-w-md order-3 sm:order-2 w-full sm:w-auto">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Search games (Snake, 2048, .io...)"
+                oninput="handleSearch(this.value)"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 border-2 border-transparent focus:border-poki-indigo focus:bg-white text-sm font-medium outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Support / Donate (Whop) Button -->
+          <div class="order-2 sm:order-3 flex items-center gap-2">
+            <button
+              onclick="openWhopModal()"
+              class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-poki-coral to-poki-orange text-white font-display font-semibold text-sm shadow-lg shadow-orange-400/30 hover:shadow-orange-400/50 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+            >
+              <i data-lucide="heart" class="w-4 h-4 fill-white"></i>
+              <span>Support</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <div id="categoryPills" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Bento Grid Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 text-white">
+        <div>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold drop-shadow-sm">
+            Instant Play, Zero Downloads
+          </h1>
+          <p class="text-white/80 text-sm sm:text-base mt-1">
+            Tap any game card to launch fullscreen arcade fun or explore custom <span class="font-semibold text-poki-yellow">.io</span> games.
+          </p>
+        </div>
+        <div id="gameCountBadge" class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-semibold">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-poki-yellow"></i>
+          <span>0 Games Ready</span>
+        </div>
+      </div>
+
+      <!-- Bento Game Grid -->
+      <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 auto-rows-[160px] sm:auto-rows-[175px]"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 px-4 bg-white/10 backdrop-blur-md rounded-3xl border border-white/20 text-white">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/15 flex items-center justify-center">
+          <i data-lucide="ghost" class="w-8 h-8 text-poki-yellow"></i>
+        </div>
+        <h3 class="font-display text-xl font-bold mb-1">No games found!</h3>
+        <p class="text-white/80 text-sm mb-5">Try another search term or switch categories.</p>
+        <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-white text-poki-purple font-display font-semibold shadow-lg hover:scale-105 transition-transform">
+          Show All Games
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer with Discreet Admin Route Link -->
+    <footer class="mt-auto px-4 sm:px-6 pb-6 pt-4">
+      <div class="max-w-7xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-white/90 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 font-medium">
+          <span class="font-display font-bold text-white text-base">PIXELPLAY</span>
+          <span class="opacity-60">•</span>
+          <span>Play instant web games anywhere.</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openWhopModal()" class="hover:text-poki-yellow font-medium transition-colors flex items-center gap-1.5">
+    <!-- Footer (No public admin button; copyright text acts as a hidden 5x-tap trigger) -->
+    <footer class="mt-auto px-4 sm:px-6 pb-6 pt-4">
+      <div class="max-w-7xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-white/90 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 font-medium">
+          <span onclick="registerSecretTap()" class="font-display font-bold text-white text-base select-none cursor-default">© 2026 PIXELPLAY</span>
+          <span class="opacity-60">•</span>
+          <button
+            type="button"
+            id="instantWebGamesBtn"
+            onclick="handleDisguisedAdminClick()"
+            onpointerdown="startDisguisedLongPress()"
+            onpointerup="cancelDisguisedLongPress()"
+            onpointerleave="cancelDisguisedLongPress()"
+            onpointercancel="cancelDisguisedLongPress()"
+            class="hover:text-poki-yellow transition-colors cursor-pointer text-left"
+          >
+            Play instant web game anywhere
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openSupportersModal()" class="hover:text-poki-yellow font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4"></i> Supporters
+          </button>
+          <button onclick="openWhopModal()" class="hover:text-poki-yellow font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="coffee" class="w-4 h-4"></i> Support via Whop
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Subtle Harmless Visitor Toast -->
+  <div id="visitorToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 hidden px-4 py-2.5 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-medium shadow-xl border border-white/15 backdrop-blur-md pointer-events-none">
+    Instant web games load directly from the grid above—no download needed.
+  </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openWhopModal()" class="hover:text-poki-yellow font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="coffee" class="w-4 h-4"></i> Support via Whop
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: SEPARATE DEDICATED ADMIN PANEL PAGE (#admin)                  -->
+  <!-- Completely replaces the main page when active                         -->
+  <!-- ===================================================================== -->
+  <div id="adminPageView" class="hidden relative z-10 min-h-screen bg-slate-100 text-slate-800 flex flex-col">
+    <!-- Admin Top Navigation Bar -->
+    <header class="bg-gradient-to-r from-poki-purple to-poki-indigo text-white shadow-lg px-4 sm:px-8 py-4">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-6 h-6 text-poki-teal"></i>
+          </div>
+          <div>
+            <div class="font-display text-xl sm:text-2xl font-bold leading-none">PIXELPLAY Admin Studio</div>
+            <div class="text-xs text-white/75 mt-0.5">Dedicated Management Portal</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            onclick="navigateTo('')"
+            class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-display font-semibold text-sm transition-all"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Back to Main Site</span>
+          </button>
+          <button
+            id="adminLockBtn"
+            onclick="lockAndLogoutAdmin()"
+            class="hidden items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-display font-semibold text-sm shadow-md transition-colors"
+          >
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>Lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-view 2A: Dedicated Admin Login Page -->
+    <div id="adminLoginSection" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 p-7 text-white text-center">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-8 h-8 text-poki-yellow"></i>
+          </div>
+          <h2 class="font-display text-2xl font-bold">Admin Sign In</h2>
+          <p class="text-white/70 text-xs mt-1">Enter your secret code to access the separate dashboard</p>
+        </div>
+        <form onsubmit="verifyAdminCode(event)" class="p-7 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Secret Admin Code</label>
+            <input
+              id="adminCodeInput"
+              type="password"
+              placeholder="Enter secret code..."
+              autocomplete="off"
+              class="w-full px-4 py-3.5 rounded-xl bg-slate-100 border-2 border-slate-200 focus:border-poki-indigo focus:bg-white outline-none font-mono text-sm transition-all"
+            />
+            <p id="adminCodeError" class="hidden mt-2 text-xs font-semibold text-rose-600 flex items-center gap-1">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+              <span>Invalid secret code! Please try again.</span>
+            </p>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-poki-purple to-poki-indigo text-white font-display font-bold shadow-lg shadow-indigo-200 hover:brightness-110 transition-all">
+            Unlock Admin Dashboard
+          </button>
+          <button type="button" onclick="navigateTo('')" class="w-full py-2.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition-colors">
+            Cancel & Return to Games
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sub-view 2B: Full-Page Admin Dashboard -->
+    <main id="adminDashboardSection" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 space-y-6">
+      <!-- Toast Banner -->
+      <div id="adminToast" class="hidden px-4 py-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-semibold flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span id="adminToastText">Saved successfully!</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Add New Game Form (Takes 2 columns) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+          <h3 class="font-display text-xl font-bold text-slate-800 flex items-center gap-2 mb-5">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-poki-indigo"></i>
+            Add New Game
+          </h3>
+
+          <form onsubmit="handleAddGame(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Game Name *</label>
+                <input id="newGameName" required type="text" placeholder="e.g., Slither.io" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-poki-indigo focus:bg-white outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Category *</label>
+                <select id="newGameCategory" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-poki-indigo focus:bg-white outline-none text-sm">
+                  <option value=".io">.io</option>
+                  <option value="Action">Action</option>
+                  <option value="Puzzle">Puzzle</option>
+                  <option value="Arcade">Arcade</option>
+                  <option value="Racing">Racing</option>
+                  <option value="Sports">Sports</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Thumbnail Image URL with Live Preview -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Thumbnail Image URL *
+              </label>
+              <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                <div class="flex-1 w-full">
+                  <input
+                    id="newGameThumb"
+                    type="url"
+                    oninput="updateThumbPreview(this.value)"
+                    placeholder="https://example.com/game-thumbnail.jpg"
+                    class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-poki-indigo outline-none text-sm"
+                  />
+                  <p class="text-[11px] text-slate-500 mt-1.5">
+                    Paste any direct image link (.jpg, .png, .webp). A fallback placeholder is used automatically if blank or broken.
+                  </p>
+                </div>
+                <div class="w-32 h-24 rounded-xl overflow-hidden border-2 border-dashed border-slate-300 bg-white shrink-0 flex items-center justify-center relative">
+                  <img
+                    id="thumbPreviewImg"
+                    src="https://placehold.co/320x240/6C5CE7/FFFFFF?text=Preview"
+                    onerror="this.src='https://placehold.co/320x240/6C5CE7/FFFFFF?text=Invalid+URL'"
+                    alt="Thumbnail Preview"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- EXPLICIT PROMPT: Do you want to provide a URL for the game to load? -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-bold text-slate-800">
+                    Do you want to provide a URL for the game to load?
+                  </div>
+                  <div class="text-xs text-slate-500">Choose whether this card opens an external game URL or appears as a Coming Soon card.</div>
+                </div>
+                <div class="inline-flex rounded-xl bg-white p-1 border border-indigo-200 shrink-0">
+                  <button
+                    type="button"
+                    id="urlChoiceYes"
+                    onclick="setProvideUrlChoice(true)"
+                    class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-poki-indigo text-white shadow-sm"
+                  >
+                    Yes, add URL
+                  </button>
+                  <button
+                    type="button"
+                    id="urlChoiceNo"
+                    onclick="setProvideUrlChoice(false)"
+                    class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100"
+                  >
+                    No URL
+                  </button>
+                </div>
+              </div>
+
+              <!-- Shown when YES is selected -->
+              <div id="gameUrlFieldWrap">
+                <label class="block text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">
+                  Game URL (e.g., https://example.io or HTML5 embed link) *
+                </label>
+                <input
+                  id="newGameUrl"
+                  type="url"
+                  placeholder="https://slither.io"
+                  class="w-full px-4 py-2.5 rounded-xl bg-white border border-indigo-200 focus:border-poki-indigo outline-none text-sm"
+                />
+              </div>
+
+              <!-- Shown when NO is selected -->
+              <div id="noUrlNotice" class="hidden px-3.5 py-2.5 rounded-xl bg-white/80 border border-indigo-100 text-xs text-slate-600 flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-poki-indigo shrink-0"></i>
+                <span>This game will be published without an external URL and will display a playful <strong>Coming Soon</strong> screen when clicked.</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-poki-mint to-poki-teal text-slate-900 font-display font-bold shadow-md hover:brightness-105 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+              <span>Publish Game to Main Page</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Whop Payments Config (Takes 1 column) -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-xl font-bold text-slate-800 flex items-center gap-2 mb-2">
+              <i data-lucide="wallet" class="w-5 h-5 text-poki-coral"></i>
+              Whop Payments
+            </h3>
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+              Paste your Whop checkout, donation, or membership URL below. All <strong>Support / Donate</strong> buttons on the main site will automatically link to it.
+            </p>
+            <form onsubmit="saveWhopLink(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Whop Checkout URL</label>
+                <input id="whopLinkInput" type="url" placeholder="https://whop.com/your-store/..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-poki-coral focus:bg-white outline-none text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-poki-coral to-poki-orange text-white font-display font-bold shadow-md hover:brightness-110 transition-all">
+                Save Whop Link
+              </button>
+            </form>
+          </div>
+          <div class="mt-6 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-start gap-2">
+            <i data-lucide="database" class="w-4 h-4 shrink-0 text-poki-indigo mt-0.5"></i>
+            <span>All added games, thumbnail URLs, game URLs, and your Whop link persist automatically in <code>localStorage</code>.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Existing Games Management List -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-5 h-5 text-poki-purple"></i>
+            Manage Published Games
+          </h3>
+          <span id="adminTotalGames" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-poki-indigo">0 games</span>
+        </div>
+        <div id="adminGamesList" class="divide-y divide-slate-100 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- THEATER MODE / FULLSCREEN GAME PLAYER OVERLAY                         -->
+  <!-- ===================================================================== -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex flex-col">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-gradient-to-r from-poki-purple to-poki-indigo text-white shadow-lg">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          onclick="closeGamePlayer()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-display font-semibold text-sm transition-all shrink-0"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Games</span>
+        </button>
+        <div class="truncate">
+          <h2 id="playerTitle" class="font-display text-lg sm:text-xl font-bold truncate leading-tight">Game Title</h2>
+          <span id="playerCategory" class="text-[11px] uppercase tracking-wider font-semibold text-white/75">Category</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          id="openExternalBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition-all"
+        >
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Open in New Tab</span>
+        </a>
+        <button
+          onclick="toggleFullscreen()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-poki-teal text-slate-900 font-display font-bold text-sm hover:brightness-105 transition-all"
+        >
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Player Stage -->
+    <div class="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-auto relative">
+      <!-- External iframe container -->
+      <div id="iframeContainer" class="hidden w-full h-full max-w-6xl flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs">
+          <div class="flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+            <span>If this external game blocks embedding, click <strong>Open Game in New Tab</strong>.</span>
+          </div>
+          <a id="iframeFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold hover:bg-amber-300 transition-colors">
+            Open Game in New Tab
+          </a>
+        </div>
+        <iframe
+          id="gameIframe"
+          src=""
+          class="w-full flex-1 rounded-2xl bg-white shadow-2xl border-0 min-h-[420px]"
+          allow="fullscreen; autoplay; gamepad; keyboard-map"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <!-- Built-in HTML5 / Coming Soon Container -->
+      <div id="builtinContainer" class="hidden w-full max-w-3xl bg-white rounded-3xl shadow-2xl p-4 sm:p-6 flex flex-col items-center justify-center border-4 border-white/80"></div>
+    </div>
+
+    <!-- Whop Support Banner Underneath -->
+    <div class="px-4 sm:px-6 py-3 bg-slate-900 border-t border-white/10">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-white">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-poki-coral to-poki-orange flex items-center justify-center shrink-0">
+            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm">Enjoying this game? Keep PIXELPLAY free!</div>
+            <div class="text-xs text-slate-400">Support the creator directly via Whop Payments.</div>
+          </div>
+        </div>
+        <button
+          onclick="openWhopModal()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-poki-coral to-poki-orange text-white font-display font-bold text-sm shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2"
+        >
+          <i data-lucide="heart" class="w-4 h-4 fill-white"></i>
+          <span>Support via Whop</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- WHOP PAYMENTS / SUPPORT MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="whopModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-poki-coral via-poki-orange to-poki-yellow p-6 text-white relative">
+        <button onclick="closeWhopModal()" class="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/35 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3">
+          <i data-lucide="heart" class="w-7 h-7 fill-white text-white"></i>
+        </div>
+        <h3 class="font-display text-2xl font-bold">Support PIXELPLAY</h3>
+        <p class="text-white/90 text-sm mt-1">Powered by Whop Payments</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Donations help us add more awesome web games and keep the arcade 100% free.
+        </p>
+
+        <div id="whopConfiguredBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Whop Checkout Connected</div>
+          <p class="text-xs text-emerald-800 mb-3">Click below to securely tip or donate via Whop Payments.</p>
+          <a id="whopCheckoutLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-poki-coral to-poki-orange text-white font-display font-bold shadow-md hover:brightness-110 transition-all">
+            <span>Donate via Whop</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <div id="whopPlaceholderBox" class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-poki-purple mb-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Whop Integration Ready</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Donations are currently being configured. Check back soon to support PIXELPLAY via Whop Payments!
+          </p>
+        </div>
+
+        <button onclick="closeWhopModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SUPPORTERS PORTAL MODAL (WITH FOCUS -> #ADMIN LOGIN FLOW)            -->
+  <!-- ===================================================================== -->
+  <div id="supportersModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-poki-purple via-poki-indigo to-poki-teal p-6 text-white relative">
+        <button onclick="closeSupportersModal()" class="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/35 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3">
+          <i data-lucide="users" class="w-7 h-7 text-white"></i>
+        </div>
+        <h3 class="font-display text-2xl font-bold">Supporters Portal</h3>
+        <p class="text-white/90 text-sm mt-1">Community perks, credits &amp; restricted access</p>
+      </div>
+      <div class="p-6 space-y-3">
+        <div class="space-y-2">
+          <button type="button" disabled aria-disabled="true" class="w-full p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-left opacity-60 cursor-not-allowed flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-slate-700">Supporters Perks</div>
+              <div class="text-xs text-slate-500">Exclusive badges &amp; early builds (Inactive)</div>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Locked</span>
+          </button>
+
+          <button type="button" disabled aria-disabled="true" class="w-full p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-left opacity-60 cursor-not-allowed flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-slate-700">Creator Credits</div>
+              <div class="text-xs text-slate-500">Arcade contributors &amp; testers (Unavailable)</div>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Off</span>
+          </button>
+
+          <button type="button" disabled aria-disabled="true" class="w-full p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-left opacity-60 cursor-not-allowed flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-slate-700">Whop Donations</div>
+              <div class="text-xs text-slate-500">Use the Support via Whop button (Disabled here)</div>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Soon</span>
+          </button>
+
+          <button type="button" disabled aria-disabled="true" class="w-full p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-left opacity-60 cursor-not-allowed flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-slate-700">Community Hub</div>
+              <div class="text-xs text-slate-500">Supporter chat &amp; polls (Offline)</div>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Off</span>
+          </button>
+
+          <button
+            type="button"
+            id="supportersAdminOption"
+            onclick="selectSupportersAdmin()"
+            class="w-full p-3.5 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 hover:border-poki-indigo text-left transition-all flex items-center justify-between"
+          >
+            <div>
+              <div class="text-sm font-bold text-slate-800">Admin</div>
+              <div class="text-xs text-slate-500">Select to focus &amp; enable login action</div>
+            </div>
+            <span id="supportersAdminBadge" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-poki-indigo">Select</span>
+          </button>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <button
+            type="button"
+            id="supportersFocusBtn"
+            onclick="focusAdminLoginFromSupporters()"
+            disabled
+            aria-disabled="true"
+            class="flex-1 py-3 rounded-xl bg-slate-200 text-slate-400 font-display font-bold text-sm cursor-not-allowed transition-all"
+          >
+            Focus
+          </button>
+          <button onclick="closeSupportersModal()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: ROUTING, ADMIN, LOCALSTORAGE & BUILT-IN GAMES             -->
+  <!-- ===================================================================== -->
+  <script>
+    const ADMIN_SECRET = 'POKI-ADMIN-2026';
+    const STORAGE_GAMES_KEY = 'pixelplay_custom_games_v2';
+    const STORAGE_WHOP_KEY = 'pixelplay_whop_url_v2';
+    const CATEGORIES = ['All', 'Action', 'Puzzle', 'Arcade', '.io', 'Racing', 'Sports'];
+    const FALLBACK_THUMB = 'https://placehold.co/400x300/6C5CE7/FFFFFF?text=PIXELPLAY';
+
+    // Pre-loaded games with reliable image URLs
+    const DEFAULT_GAMES = [
+      {
+        id: 'builtin-snake',
+        name: 'Neon Snake',
+        category: 'Arcade',
+        type: 'builtin',
+        gameKey: 'snake',
+        featured: true,
+        thumb: 'https://placehold.co/600x600/10B981/FFFFFF?text=NEON+SNAKE',
+        desc: 'Classic arcade snake with smooth canvas controls!'
+      },
+      {
+        id: 'builtin-flappy',
+        name: 'Sky Flappy',
+        category: 'Action',
+        type: 'builtin',
+        gameKey: 'flappy',
+        featured: true,
+        thumb: 'https://placehold.co/600x600/38BDF8/FFFFFF?text=SKY+FLAPPY',
+        desc: 'Tap or press Space to fly through the pipes.'
+      },
+      {
+        id: 'builtin-2048',
+        name: '2048 Glow',
+        category: 'Puzzle',
+        type: 'builtin',
+        gameKey: '2048',
+        featured: false,
+        thumb: 'https://placehold.co/400x400/F59E0B/FFFFFF?text=2048+GLOW',
+        desc: 'Slide tiles and combine numbers to reach 2048.'
+      },
+      {
+        id: 'builtin-memory',
+        name: 'Memory Match',
+        category: 'Puzzle',
+        type: 'builtin',
+        gameKey: 'memory',
+        featured: false,
+        thumb: 'https://placehold.co/400x400/EC4899/FFFFFF?text=MEMORY+MATCH',
+        desc: 'Flip the cards and match all colorful pairs.'
+      },
+      {
+        id: 'builtin-tictactoe',
+        name: 'Tic-Tac-Toe Pro',
+        category: 'Arcade',
+        type: 'builtin',
+        gameKey: 'tictactoe',
+        featured: false,
+        thumb: 'https://placehold.co/400x400/8B5CF6/FFFFFF?text=TIC+TAC+TOE',
+        desc: 'Challenge an AI opponent on the 3x3 grid.'
+      },
+      {
+        id: 'builtin-catcher',
+        name: 'Star Catcher',
+        category: 'Action',
+        type: 'builtin',
+        gameKey: 'catcher',
+        featured: false,
+        thumb: 'https://placehold.co/400x400/06B6D4/FFFFFF?text=STAR+CATCHER',
+        desc: 'Catch falling stars and dodge the red meteors!'
+      },
+      {
+        id: 'ext-slither',
+        name: 'Slither.io',
+        category: '.io',
+        type: 'external',
+        url: 'https://slither.io',
+        featured: false,
+        thumb: 'https://placehold.co/400x400/22C55E/FFFFFF?text=SLITHER.IO',
+        desc: 'Grow the longest glowing serpent online!'
+      },
+      {
+        id: 'ext-krunker',
+        name: 'Krunker.io',
+        category: '.io',
+        type: 'external',
+        url: 'https://krunker.io',
+        featured: false,
+        thumb: 'https://placehold.co/400x400/F97316/FFFFFF?text=KRUNKER.IO',
+        desc: 'Fast-paced pixelated .io arena action.'
+      }
+    ];
+
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let customGames = [];
+    let whopUrl = '';
+    let isAdminAuthenticated = false;
+    let provideUrlChoice = true;
+    let activeCleanup = null;
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    let disguisedClickCount = 0;
+    let disguisedClickTimer = null;
+    let disguisedLongPressTimer = null;
+    let visitorToastTimer = null;
+    let supportersAdminFocused = false;
+
+    function openSupportersModal() {
+      supportersAdminFocused = false;
+      syncSupportersPortalUI();
+      closeWhopModal();
+      document.getElementById('supportersModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSupportersModal() {
+      supportersAdminFocused = false;
+      document.getElementById('supportersModal').classList.add('hidden');
+      syncSupportersPortalUI();
+    }
+
+    function selectSupportersAdmin() {
+      supportersAdminFocused = true;
+      syncSupportersPortalUI();
+    }
+
+    function syncSupportersPortalUI() {
+      const optionBtn = document.getElementById('supportersAdminOption');
+      const badge = document.getElementById('supportersAdminBadge');
+      const focusBtn = document.getElementById('supportersFocusBtn');
+      if (!optionBtn || !badge || !focusBtn) return;
+
+      if (supportersAdminFocused) {
+        optionBtn.className = 'w-full p-3.5 rounded-2xl bg-indigo-100 border-2 border-poki-purple ring-4 ring-indigo-200/80 text-left transition-all flex items-center justify-between';
+        badge.className = 'text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-poki-purple text-white';
+        badge.textContent = 'Focused';
+        focusBtn.disabled = false;
+        focusBtn.setAttribute('aria-disabled', 'false');
+        focusBtn.className = 'flex-1 py-3 rounded-xl bg-gradient-to-r from-poki-purple to-poki-indigo text-white font-display font-bold text-sm shadow-md hover:brightness-110 cursor-pointer transition-all';
+      } else {
+        optionBtn.className = 'w-full p-3.5 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 hover:border-poki-indigo text-left transition-all flex items-center justify-between';
+        badge.className = 'text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-poki-indigo';
+        badge.textContent = 'Select';
+        focusBtn.disabled = true;
+        focusBtn.setAttribute('aria-disabled', 'true');
+        focusBtn.className = 'flex-1 py-3 rounded-xl bg-slate-200 text-slate-400 font-display font-bold text-sm cursor-not-allowed transition-all';
+      }
+    }
+
+    function focusAdminLoginFromSupporters() {
+      if (!supportersAdminFocused) return;
+      closeSupportersModal();
+      navigateTo('#admin');
+    }
+
+    function showVisitorToast(message) {
+      const toast = document.getElementById('visitorToast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(visitorToastTimer);
+      visitorToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function handleDisguisedAdminClick() {
+      disguisedClickCount++;
+      clearTimeout(disguisedClickTimer);
+
+      if (disguisedClickCount >= 5) {
+        disguisedClickCount = 0;
+        cancelDisguisedLongPress();
+        navigateTo('#admin');
+        return;
+      }
+
+      showVisitorToast('Instant web games load directly from the grid above—no download needed.');
+      disguisedClickTimer = setTimeout(() => {
+        disguisedClickCount = 0;
+      }, 3000);
+    }
+
+    function startDisguisedLongPress() {
+      clearTimeout(disguisedLongPressTimer);
+      disguisedLongPressTimer = setTimeout(() => {
+        disguisedClickCount = 0;
+        navigateTo('#admin');
+      }, 1500);
+    }
+
+    function cancelDisguisedLongPress() {
+      clearTimeout(disguisedLongPressTimer);
+    }
+
+    // Hidden trigger: click logo or "© 2026 PIXELPLAY" 5 times within 3 seconds
+    function registerSecretTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        navigateTo('#admin');
+        return;
+      }
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 3000);
+    }
+
+    // Load saved state
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_GAMES_KEY);
+        customGames = saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        customGames = [];
+      }
+      whopUrl = localStorage.getItem(STORAGE_WHOP_KEY) || '';
+      updateWhopUI();
+    }
+
+    function getAllGames() {
+      return [...customGames, ...DEFAULT_GAMES];
+    }
+
+    // =====================================================================
+    // HASH ROUTING (SEPARATE MAIN SITE vs. DEDICATED #admin PAGE)
+    // =====================================================================
+    function navigateTo(hash) {
+      window.location.hash = hash;
+    }
+
+    function handleRoute() {
+      const hash = window.location.hash;
+      const mainView = document.getElementById('mainSiteView');
+      const adminView = document.getElementById('adminPageView');
+      const loginSection = document.getElementById('adminLoginSection');
+      const dashSection = document.getElementById('adminDashboardSection');
+      const lockBtn = document.getElementById('adminLockBtn');
+
+      closeGamePlayer();
+      closeWhopModal();
+      closeSupportersModal();
+
+      if (hash === '#admin') {
+        mainView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        window.scrollTo(0, 0);
+
+        if (isAdminAuthenticated) {
+          loginSection.classList.add('hidden');
+          dashSection.classList.remove('hidden');
+          lockBtn.classList.remove('hidden');
+          lockBtn.classList.add('flex');
+          updateWhopUI();
+          renderAdminGamesList();
+        } else {
+          loginSection.classList.remove('hidden');
+          dashSection.classList.add('hidden');
+          lockBtn.classList.add('hidden');
+          lockBtn.classList.remove('flex');
+          document.getElementById('adminCodeInput').value = '';
+          document.getElementById('adminCodeError').classList.add('hidden');
+          setTimeout(() => document.getElementById('adminCodeInput').focus(), 80);
+        }
+      } else {
+        adminView.classList.add('hidden');
+        mainView.classList.remove('hidden');
+        renderCategoryPills();
+        renderGamesGrid();
+      }
+      lucide.createIcons();
+    }
+
+    window.addEventListener('hashchange', handleRoute);
+
+    // =====================================================================
+    // ADMIN AUTH & DASHBOARD LOGIC
+    // =====================================================================
+    function verifyAdminCode(e) {
+      e.preventDefault();
+      const val = document.getElementById('adminCodeInput').value.trim();
+      const err = document.getElementById('adminCodeError');
+      if (val === ADMIN_SECRET) {
+        isAdminAuthenticated = true;
+        handleRoute();
+      } else {
+        err.classList.remove('hidden');
+        document.getElementById('adminCodeInput').select();
+      }
+    }
+
+    function lockAndLogoutAdmin() {
+      isAdminAuthenticated = false;
+      handleRoute();
+    }
+
+    function updateThumbPreview(url) {
+      const img = document.getElementById('thumbPreviewImg');
+      const trimmed = url.trim();
+      img.src = trimmed ? trimmed : 'https://placehold.co/320x240/6C5CE7/FFFFFF?text=Preview';
+    }
+
+    function setProvideUrlChoice(choice) {
+      provideUrlChoice = choice;
+      const yesBtn = document.getElementById('urlChoiceYes');
+      const noBtn = document.getElementById('urlChoiceNo');
+      const urlWrap = document.getElementById('gameUrlFieldWrap');
+      const noWrap = document.getElementById('noUrlNotice');
+      const urlInput = document.getElementById('newGameUrl');
+
+      if (choice) {
+        yesBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-poki-indigo text-white shadow-sm';
+        noBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100';
+        urlWrap.classList.remove('hidden');
+        noWrap.classList.add('hidden');
+      } else {
+        noBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-poki-indigo text-white shadow-sm';
+        yesBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100';
+        urlWrap.classList.add('hidden');
+        noWrap.classList.remove('hidden');
+        urlInput.value = '';
+      }
+    }
+
+    function showAdminToast(msg) {
+      const toast = document.getElementById('adminToast');
+      document.getElementById('adminToastText').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function handleAddGame(e) {
+      e.preventDefault();
+      const name = document.getElementById('newGameName').value.trim();
+      const category = document.getElementById('newGameCategory').value;
+      const thumbRaw = document.getElementById('newGameThumb').value.trim();
+      const urlRaw = document.getElementById('newGameUrl').value.trim();
+
+      if (!name) return;
+      if (provideUrlChoice && !urlRaw) {
+        showAdminToast('Please enter a Game URL or select "No URL".');
+        return;
+      }
+
+      const fallback = `https://placehold.co/400x300/6C5CE7/FFFFFF?text=${encodeURIComponent(name.toUpperCase())}`;
+
+      const newGame = {
+        id: 'custom-' + Date.now(),
+        name,
+        category,
+        thumb: thumbRaw || fallback,
+        type: provideUrlChoice ? 'external' : 'coming-soon',
+        url: provideUrlChoice ? urlRaw : '',
+        isCustom: true,
+        desc: provideUrlChoice ? 'Play this game instantly!' : 'Coming soon to PIXELPLAY.'
+      };
+
+      customGames.unshift(newGame);
+      localStorage.setItem(STORAGE_GAMES_KEY, JSON.stringify(customGames));
+
+      e.target.reset();
+      updateThumbPreview('');
+      setProvideUrlChoice(true);
+      renderAdminGamesList();
+      showAdminToast(`"${name}" published to the main page!`);
+    }
+
+    function deleteCustomGame(id) {
+      customGames = customGames.filter(g => g.id !== id);
+      localStorage.setItem(STORAGE_GAMES_KEY, JSON.stringify(customGames));
+      renderAdminGamesList();
+      showAdminToast('Game removed.');
+    }
+
+    function saveWhopLink(e) {
+      e.preventDefault();
+      whopUrl = document.getElementById('whopLinkInput').value.trim();
+      localStorage.setItem(STORAGE_WHOP_KEY, whopUrl);
+      updateWhopUI();
+      showAdminToast(whopUrl ? 'Whop Payments link saved!' : 'Whop link cleared.');
+    }
+
+    function renderAdminGamesList() {
+      const list = document.getElementById('adminGamesList');
+      const all = getAllGames();
+      document.getElementById('adminTotalGames').textContent = `${all.length} games`;
+
+      list.innerHTML = all.map(g => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img
+              src="${escapeHtml(g.thumb || FALLBACK_THUMB)}"
+              onerror="this.src='${FALLBACK_THUMB}'"
+              alt="${escapeHtml(g.name)}"
+              class="w-14 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+            />
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-800 truncate flex items-center gap-1.5">
+                ${escapeHtml(g.name)}
+                ${g.isCustom ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-poki-teal/20 text-teal-800 font-bold uppercase">Custom</span>' : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-bold uppercase">Default</span>'}
+                ${g.type === 'coming-soon' ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold uppercase">No URL</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-400 truncate">${escapeHtml(g.category)}${g.url ? ' • ' + escapeHtml(g.url) : ''}</div>
+            </div>
+          </div>
+          ${g.isCustom
+            ? `<button onclick="deleteCustomGame('${g.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors shrink-0">Delete</button>`
+            : `<span class="text-[11px] text-slate-300 font-medium shrink-0">Built-in</span>`
+          }
+        </div>
+      `).join('');
+    }
+
+    // =====================================================================
+    // MAIN PAGE: CATEGORIES, SEARCH & BENTO GRID
+    // =====================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-display font-semibold whitespace-nowrap transition-all ${
+              active
+                ? 'bg-poki-purple text-white shadow-md shadow-indigo-300 scale-105'
+                : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-poki-purple'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryPills();
+      renderGamesGrid();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderGamesGrid();
+    }
+
+    function resetFilters() {
+      activeCategory = 'All';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderCategoryPills();
+      renderGamesGrid();
+    }
+
+    function renderGamesGrid() {
+      const grid = document.getElementById('gamesGrid');
+      const emptyState = document.getElementById('emptyState');
+      const countBadge = document.getElementById('gameCountBadge');
+
+      const filtered = getAllGames().filter(g => {
+        const matchCat = activeCategory === 'All' || g.category === activeCategory;
+        const matchSearch = !searchQuery ||
+          g.name.toLowerCase().includes(searchQuery) ||
+          g.category.toLowerCase().includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+
+      countBadge.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-poki-yellow"></i><span>${filtered.length} Game${filtered.length === 1 ? '' : 's'} Ready</span>`;
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = filtered.map((game, idx) => {
+        const isBig = game.featured && activeCategory === 'All' && !searchQuery && idx < 2;
+        const spanClass = isBig ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1';
+        const thumbUrl = game.thumb || `https://placehold.co/400x300/6C5CE7/FFFFFF?text=${encodeURIComponent(game.name.toUpperCase())}`;
+
+        return `
+          <div
+            onclick="openGame('${game.id}')"
+            class="game-card group ${spanClass} relative bg-white rounded-2xl p-1.5 shadow-lg shadow-indigo-950/20 cursor-pointer overflow-hidden flex flex-col"
+          >
+            <div class="relative w-full h-full rounded-xl overflow-hidden bg-slate-100">
+              <img
+                src="${escapeHtml(thumbUrl)}"
+                alt="${escapeHtml(game.name)}"
+                onerror="this.src='${FALLBACK_THUMB}'"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+              />
+
+              <!-- Top Badges -->
+              <div class="absolute top-2 left-2 flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/50 text-white backdrop-blur-sm">
+                  ${escapeHtml(game.category)}
+                </span>
+                ${game.isCustom ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-poki-teal text-slate-900">NEW</span>` : ''}
+                ${game.type === 'coming-soon' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-poki-yellow text-slate-900">SOON</span>` : ''}
+              </div>
+
+              <!-- Hover Title Badge -->
+              <div class="card-badge absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-transparent text-white">
+                <div class="font-display font-bold ${isBig ? 'text-xl' : 'text-sm'} leading-tight truncate">${escapeHtml(game.name)}</div>
+                ${isBig && game.desc ? `<div class="text-xs text-white/80 line-clamp-1 mt-0.5">${escapeHtml(game.desc)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    // =====================================================================
+    // THEATER MODE GAME PLAYER
+    // =====================================================================
+    function openGame(gameId) {
+      const game = getAllGames().find(g => g.id === gameId);
+      if (!game) return;
+
+      stopCurrentGame();
+      document.getElementById('playerTitle').textContent = game.name;
+      document.getElementById('playerCategory').textContent = game.category;
+      document.getElementById('playerModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      const iframeWrap = document.getElementById('iframeContainer');
+      const iframe = document.getElementById('gameIframe');
+      const fallbackLink = document.getElementById('iframeFallbackLink');
+      const openExtBtn = document.getElementById('openExternalBtn');
+      const builtinWrap = document.getElementById('builtinContainer');
+
+      if (game.type === 'external' && game.url) {
+        builtinWrap.classList.add('hidden');
+        iframeWrap.classList.remove('hidden');
+        iframe.src = game.url;
+        fallbackLink.href = game.url;
+        openExtBtn.href = game.url;
+        openExtBtn.classList.remove('hidden');
+        openExtBtn.classList.add('flex');
+      } else if (game.type === 'coming-soon') {
+        iframeWrap.classList.add('hidden');
+        iframe.src = '';
+        openExtBtn.classList.add('hidden');
+        openExtBtn.classList.remove('flex');
+        builtinWrap.classList.remove('hidden');
+        builtinWrap.innerHTML = `
+          <div class="text-center py-8 px-4 space-y-4">
+            <img src="${escapeHtml(game.thumb || FALLBACK_THUMB)}" onerror="this.src='${FALLBACK_THUMB}'" class="w-40 h-32 mx-auto rounded-2xl object-cover shadow-md" />
+            <h3 class="font-display text-2xl font-bold text-slate-800">${escapeHtml(game.name)}</h3>
+            <p class="text-sm text-slate-500 max-w-sm mx-auto">No game URL has been linked to this card yet. The admin can add a URL anytime inside the Admin Studio.</p>
+            <span class="inline-block px-4 py-1.5 rounded-full bg-poki-yellow/30 text-amber-800 font-bold text-xs uppercase tracking-wider">Coming Soon</span>
+          </div>
+        `;
+      } else {
+        iframeWrap.classList.add('hidden');
+        iframe.src = '';
+        openExtBtn.classList.add('hidden');
+        openExtBtn.classList.remove('flex');
+        builtinWrap.classList.remove('hidden');
+        launchBuiltinGame(game.gameKey, builtinWrap);
+      }
+      lucide.createIcons();
+    }
+
+    function closeGamePlayer() {
+      stopCurrentGame();
+      document.getElementById('gameIframe').src = '';
+      document.getElementById('playerModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function stopCurrentGame() {
+      if (typeof activeCleanup === 'function') {
+        activeCleanup();
+        activeCleanup = null;
+      }
+    }
+
+    function toggleFullscreen() {
+      const stage = document.getElementById('playerModal');
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // =====================================================================
+    // WHOP PAYMENTS
+    // =====================================================================
+    function updateWhopUI() {
+      const configuredBox = document.getElementById('whopConfiguredBox');
+      const placeholderBox = document.getElementById('whopPlaceholderBox');
+      const checkoutLink = document.getElementById('whopCheckoutLink');
+      const input = document.getElementById('whopLinkInput');
+      if (input) input.value = whopUrl;
+
+      if (whopUrl) {
+        configuredBox.classList.remove('hidden');
+        placeholderBox.classList.add('hidden');
+        checkoutLink.href = whopUrl;
+      } else {
+        configuredBox.classList.add('hidden');
+        placeholderBox.classList.remove('hidden');
+      }
+    }
+
+    function openWhopModal() {
+      updateWhopUI();
+      document.getElementById('whopModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeWhopModal() {
+      document.getElementById('whopModal').classList.add('hidden');
+    }
+
+    // Shortcut Ctrl+Shift+A navigates to #admin
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        navigateTo('#admin');
+      }
+      if (e.key === 'Escape') closeWhopModal();
+    });
+
+    // =====================================================================
+    // BUILT-IN PLAYABLE MINI-GAMES
+    // =====================================================================
+    function launchBuiltinGame(key, container) {
+      if (key === 'snake') return initSnakeGame(container);
+      if (key === 'flappy') return initFlappyGame(container);
+      if (key === '2048') return init2048Game(container);
+      if (key === 'memory') return initMemoryGame(container);
+      if (key === 'tictactoe') return initTicTacToe(container);
+      if (key === 'catcher') return initCatcherGame(container);
+    }
+
+    function initSnakeGame(container) {
+      container.innerHTML = `
+        <div class="w-full flex items-center justify-between mb-3">
+          <div class="font-display font-bold text-slate-800 text-lg">Score: <span id="snakeScore" class="text-poki-purple">0</span></div>
+          <button id="snakeRestart" class="px-3.5 py-1.5 rounded-xl bg-poki-mint text-slate-900 font-display font-bold text-sm">Restart</button>
+        </div>
+        <canvas id="snakeCanvas" width="360" height="360" class="rounded-2xl bg-slate-900 shadow-inner max-w-full"></canvas>
+        <p class="text-xs text-slate-500 mt-3 font-medium">Use Arrow Keys or WASD to move</p>
+      `;
+      const canvas = document.getElementById('snakeCanvas');
+      const ctx = canvas.getContext('2d');
+      const box = 20;
+      let snake, dir, nextDir, food, score, dead, timer;
+      function reset() {
+        snake = [{x: 9*box, y: 9*box}, {x: 8*box, y: 9*box}];
+        dir = 'RIGHT'; nextDir = 'RIGHT'; score = 0; dead = false;
+        document.getElementById('snakeScore').textContent = score;
+        spawnFood(); clearInterval(timer); timer = setInterval(draw, 110);
+      }
+      function spawnFood() { food = { x: Math.floor(Math.random() * 18) * box, y: Math.floor(Math.random() * 18) * box }; }
+      function onKey(e) {
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+        if ((e.key === 'ArrowUp' || e.key === 'w') && dir !== 'DOWN') nextDir = 'UP';
+        if ((e.key === 'ArrowDown' || e.key === 's') && dir !== 'UP') nextDir = 'DOWN';
+        if ((e.key === 'ArrowLeft' || e.key === 'a') && dir !== 'RIGHT') nextDir = 'LEFT';
+        if ((e.key === 'ArrowRight' || e.key === 'd') && dir !== 'LEFT') nextDir = 'RIGHT';
+      }
+      function draw() {
+        if (dead) return;
+        dir = nextDir;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 360, 360);
+        ctx.fillStyle = '#FF6B6B'; ctx.beginPath(); ctx.arc(food.x + box/2, food.y + box/2, box/2 - 2, 0, Math.PI * 2); ctx.fill();
+        snake.forEach((seg, i) => { ctx.fillStyle = i === 0 ? '#00D2D3' : '#1DD1A1'; ctx.fillRect(seg.x + 1, seg.y + 1, box - 2, box - 2); });
+        let headX = snake[0].x, headY = snake[0].y;
+        if (dir === 'UP') headY -= box; if (dir === 'DOWN') headY += box;
+        if (dir === 'LEFT') headX -= box; if (dir === 'RIGHT') headX += box;
+        if (headX < 0 || headX >= 360 || headY < 0 || headY >= 360 || snake.some(s => s.x === headX && s.y === headY)) {
+          dead = true; clearInterval(timer);
+          ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.fillRect(0, 0, 360, 360);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Fredoka, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Game Over!', 180, 175); return;
+        }
+        snake.unshift({x: headX, y: headY});
+        if (headX === food.x && headY === food.y) { score += 10; document.getElementById('snakeScore').textContent = score; spawnFood(); }
+        else snake.pop();
+      }
+      document.addEventListener('keydown', onKey);
+      document.getElementById('snakeRestart').onclick = reset;
+      reset();
+      activeCleanup = () => { clearInterval(timer); document.removeEventListener('keydown', onKey); };
+    }
+
+    function initFlappyGame(container) {
+      container.innerHTML = `
+        <div class="w-full flex items-center justify-between mb-3">
+          <div class="font-display font-bold text-slate-800 text-lg">Score: <span id="flappyScore" class="text-poki-indigo">0</span></div>
+          <button id="flappyRestart" class="px-3.5 py-1.5 rounded-xl bg-poki-orange text-white font-display font-bold text-sm">Restart</button>
+        </div>
+        <canvas id="flappyCanvas" width="360" height="420" class="rounded-2xl bg-sky-400 shadow-inner max-w-full cursor-pointer"></canvas>
+        <p class="text-xs text-slate-500 mt-3 font-medium">Tap canvas or press Spacebar to flap</p>
+      `;
+      const canvas = document.getElementById('flappyCanvas');
+      const ctx = canvas.getContext('2d');
+      let birdY, vel, pipes, score, frame, dead, raf;
+      function reset() {
+        birdY = 200; vel = 0; pipes = []; score = 0; frame = 0; dead = false;
+        document.getElementById('flappyScore').textContent = score;
+        cancelAnimationFrame(raf); loop();
+      }
+      function flap() { if (dead) return reset(); vel = -6.5; }
+      function onKey(e) { if (e.code === 'Space') { e.preventDefault(); flap(); } }
+      function loop() {
+        if (dead) return; frame++;
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, 360, 420);
+        vel += 0.35; birdY += vel;
+        if (frame % 95 === 0) pipes.push({x: 360, top: 60 + Math.random() * 170, passed: false});
+        pipes.forEach(p => {
+          p.x -= 2.4; ctx.fillStyle = '#1DD1A1';
+          ctx.fillRect(p.x, 0, 52, p.top); ctx.fillRect(p.x, p.top + 125, 52, 420 - p.top - 125);
+          if (!p.passed && p.x + 52 < 80) { p.passed = true; score++; document.getElementById('flappyScore').textContent = score; }
+          if (80 + 14 > p.x && 80 - 14 < p.x + 52 && (birdY - 12 < p.top || birdY + 12 > p.top + 125)) dead = true;
+        });
+        pipes = pipes.filter(p => p.x > -60);
+        ctx.fillStyle = '#FECA57'; ctx.beginPath(); ctx.arc(80, birdY, 14, 0, Math.PI * 2); ctx.fill();
+        if (birdY > 410 || birdY < 10) dead = true;
+        if (dead) {
+          ctx.fillStyle = 'rgba(15,23,42,0.7)'; ctx.fillRect(0, 0, 360, 420);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Fredoka, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Game Over!', 180, 195); return;
+        }
+        raf = requestAnimationFrame(loop);
+      }
+      canvas.addEventListener('pointerdown', flap);
+      document.addEventListener('keydown', onKey);
+      document.getElementById('flappyRestart').onclick = reset;
+      reset();
+      activeCleanup = () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); };
+    }
+
+    function init2048Game(container) {
+      container.innerHTML = `
+        <div class="w-full max-w-xs flex items-center justify-between mb-3">
+          <div class="font-display font-bold text-slate-800 text-lg">Score: <span id="g2048Score" class="text-poki-orange">0</span></div>
+          <button id="g2048Restart" class="px-3.5 py-1.5 rounded-xl bg-poki-purple text-white font-display font-bold text-sm">New Game</button>
+        </div>
+        <div id="g2048Board" class="grid grid-cols-4 gap-2 bg-slate-200 p-2.5 rounded-2xl w-full max-w-xs"></div>
+      `;
+      let board, score;
+      const colors = { 0:'bg-slate-100 text-transparent', 2:'bg-amber-100 text-slate-800', 4:'bg-amber-200 text-slate-800', 8:'bg-orange-400 text-white', 16:'bg-orange-500 text-white', 32:'bg-rose-500 text-white', 64:'bg-red-500 text-white', 128:'bg-yellow-400 text-slate-900', 256:'bg-teal-400 text-slate-900', 512:'bg-indigo-500 text-white', 1024:'bg-purple-600 text-white', 2048:'bg-emerald-500 text-white' };
+      function reset() { board = Array(16).fill(0); score = 0; addTile(); addTile(); render(); }
+      function addTile() { const e = board.map((v,i)=>v===0?i:-1).filter(i=>i!==-1); if(e.length) board[e[Math.floor(Math.random()*e.length)]] = Math.random()<0.9?2:4; }
+      function render() { document.getElementById('g2048Score').textContent = score; document.getElementById('g2048Board').innerHTML = board.map(v=>`<div class="h-16 rounded-xl flex items-center justify-center font-display font-bold text-xl ${colors[v]||'bg-slate-900 text-white'}">${v||''}</div>`).join(''); }
+      function slide(row) { let a=row.filter(v=>v); for(let i=0;i<a.length-1;i++){ if(a[i]===a[i+1]){ a[i]*=2; score+=a[i]; a[i+1]=0; } } a=a.filter(v=>v); while(a.length<4) a.push(0); return a; }
+      function move(d) {
+        const p = board.join(',');
+        for(let i=0;i<4;i++){
+          let r=[]; for(let j=0;j<4;j++) r.push(board[(d==='left'||d==='right')?i*4+j:j*4+i]);
+          if(d==='right'||d==='down') r.reverse(); r=slide(r); if(d==='right'||d==='down') r.reverse();
+          for(let j=0;j<4;j++) board[(d==='left'||d==='right')?i*4+j:j*4+i]=r[j];
+        }
+        if(board.join(',')!==p){ addTile(); render(); }
+      }
+      function onKey(e){ if(e.key==='ArrowLeft'){e.preventDefault();move('left');} if(e.key==='ArrowRight'){e.preventDefault();move('right');} if(e.key==='ArrowUp'){e.preventDefault();move('up');} if(e.key==='ArrowDown'){e.preventDefault();move('down');} }
+      document.addEventListener('keydown', onKey); document.getElementById('g2048Restart').onclick = reset; reset();
+      activeCleanup = () => document.removeEventListener('keydown', onKey);
+    }
+
+    function initMemoryGame(container) {
+      const icons = ['🚀','🎮','💎','🔥','🌟','🎯','🦄','🍕'];
+      container.innerHTML = `
+        <div class="w-full max-w-sm flex items-center justify-between mb-3">
+          <div class="font-display font-bold text-slate-800 text-lg">Moves: <span id="memMoves" class="text-poki-coral">0</span></div>
+          <button id="memRestart" class="px-3.5 py-1.5 rounded-xl bg-poki-teal text-slate-900 font-display font-bold text-sm">Shuffle</button>
+        </div>
+        <div id="memGrid" class="grid grid-cols-4 gap-2.5 w-full max-w-sm"></div>
+      `;
+      let cards, flipped, matched, moves, lock;
+      function reset() { cards = [...icons, ...icons].sort(()=>Math.random()-0.5); flipped=[]; matched=[]; moves=0; lock=false; render(); }
+      function render() {
+        document.getElementById('memMoves').textContent = moves;
+        const g = document.getElementById('memGrid');
+        g.innerHTML = cards.map((ic,i)=>{ const o=flipped.includes(i)||matched.includes(i); return `<button data-idx="${i}" class="h-16 sm:h-20 rounded-2xl text-3xl font-bold shadow-md ${o?'bg-indigo-100':'bg-gradient-to-br from-poki-purple to-poki-indigo text-white'}">${o?ic:'?'}</button>`; }).join('');
+        g.querySelectorAll('button').forEach(b=>b.onclick=()=>flip(Number(b.dataset.idx)));
+      }
+      function flip(i){
+        if(lock||flipped.includes(i)||matched.includes(i)) return;
+        flipped.push(i); render();
+        if(flipped.length===2){
+          moves++; lock=true; const [a,b]=flipped;
+          if(cards[a]===cards[b]){ matched.push(a,b); flipped=[]; lock=false; render(); }
+          else setTimeout(()=>{ flipped=[]; lock=false; render(); }, 600);
+        }
+      }
+      document.getElementById('memRestart').onclick = reset; reset(); activeCleanup = null;
+    }
+
+    function initTicTacToe(container) {
+      container.innerHTML = `
+        <div class="w-full max-w-xs flex items-center justify-between mb-3">
+          <div id="tttStatus" class="font-display font-bold text-slate-800 text-lg">Your Turn (X)</div>
+          <button id="tttRestart" class="px-3.5 py-1.5 rounded-xl bg-poki-purple text-white font-display font-bold text-sm">Reset</button>
+        </div>
+        <div id="tttGrid" class="grid grid-cols-3 gap-2.5 w-full max-w-xs"></div>
+      `;
+      let board, over;
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      function reset() { board=Array(9).fill(''); over=false; document.getElementById('tttStatus').textContent='Your Turn (X)'; render(); }
+      function checkWin(b) { for(const[a,c,d] of wins){ if(b[a]&&b[a]===b[c]&&b[a]===b[d]) return b[a]; } return b.includes('')?null:'draw'; }
+      function render() {
+        const g = document.getElementById('tttGrid');
+        g.innerHTML = board.map((v,i)=>`<button data-i="${i}" class="h-24 rounded-2xl bg-slate-100 hover:bg-indigo-50 text-4xl font-display font-bold ${v==='X'?'text-poki-purple':'text-poki-coral'}">${v}</button>`).join('');
+        g.querySelectorAll('button').forEach(b=>b.onclick=()=>play(Number(b.dataset.i)));
+      }
+      function play(i) {
+        if(over||board[i]) return; board[i]='X'; let w=checkWin(board);
+        if(!w){ const e=board.map((v,idx)=>v===''?idx:-1).filter(idx=>idx!==-1); if(e.length){ board[e[Math.floor(Math.random()*e.length)]]='O'; w=checkWin(board); } }
+        render(); if(w){ over=true; document.getElementById('tttStatus').textContent = w==='draw'?"It's a Draw!":(w==='X'?'You Win! 🎉':'AI Wins!'); }
+      }
+      document.getElementById('tttRestart').onclick = reset; reset(); activeCleanup = null;
+    }
+
+    function initCatcherGame(container) {
+      container.innerHTML = `
+        <div class="w-full flex items-center justify-between mb-3">
+          <div class="font-display font-bold text-slate-800 text-lg">Score: <span id="catScore" class="text-poki-teal">0</span></div>
+          <button id="catRestart" class="px-3.5 py-1.5 rounded-xl bg-poki-coral text-white font-display font-bold text-sm">Restart</button>
+        </div>
+        <canvas id="catCanvas" width="360" height="360" class="rounded-2xl bg-slate-900 shadow-inner max-w-full cursor-none"></canvas>
+      `;
+      const canvas = document.getElementById('catCanvas');
+      const ctx = canvas.getContext('2d');
+      let px=180, items=[], score=0, dead=false, raf, frame=0;
+      function reset() { px=180; items=[]; score=0; dead=false; frame=0; document.getElementById('catScore').textContent=score; cancelAnimationFrame(raf); loop(); }
+      function onMove(e) { const r=canvas.getBoundingClientRect(); px=Math.max(25,Math.min(335,((e.clientX-r.left)/r.width)*360)); }
+      function loop() {
+        if(dead) return; frame++; ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,360,360);
+        if(frame%35===0) items.push({x:20+Math.random()*320, y:-20, speed:3+Math.random()*2.5, bad:Math.random()<0.3});
+        ctx.fillStyle='#00D2D3'; ctx.fillRect(px-30,325,60,14);
+        items.forEach(it=>{
+          it.y+=it.speed; ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.fillText(it.bad?'☄️':'⭐', it.x, it.y);
+          if(it.y>315&&it.y<345&&Math.abs(it.x-px)<34){ if(it.bad) dead=true; else { score+=5; document.getElementById('catScore').textContent=score; it.y=999; } }
+        });
+        items=items.filter(it=>it.y<380);
+        if(dead){ ctx.fillStyle='rgba(15,23,42,0.75)'; ctx.fillRect(0,0,360,360); ctx.fillStyle='#fff'; ctx.font='bold 26px Fredoka, sans-serif'; ctx.textAlign='center'; ctx.fillText('Boom! Game Over',180,175); return; }
+        raf=requestAnimationFrame(loop);
+      }
+      canvas.addEventListener('pointermove', onMove);
+      document.getElementById('catRestart').onclick = reset; reset();
+      activeCleanup = () => cancelAnimationFrame(raf);
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      handleRoute();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
